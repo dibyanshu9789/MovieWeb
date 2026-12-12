@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cinema-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Stream — 4K Movies &amp; Series Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23f5a623'/%3E%3Cpath d='M12 10.5L26 18L12 25.5V10.5Z' fill='%23090b0e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Glow -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-amber"></div>
+    <div class="ambient-orb orb-emerald"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Top Glassmorphic Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand" id="brandHomeLink" aria-label="Movie Stream Home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#brandGrad)" />
+            <path d="M12 10.5L26 18L12 25.5V10.5Z" fill="#090B0E" />
+            <circle cx="26.5" cy="9.5" r="3" fill="#FFF7ED" />
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F5A623" />
+                <stop offset="1" stop-color="#10B981" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Movie Stream</strong>
+          <small>4K CINEMA STUDIO</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navDirectoryLinks" aria-label="Directory Navigation">
+        <button class="nav-link active" id="navHomeBtn" data-nav-filter="all">Home</button>
+        <button class="nav-link" data-nav-filter="series">Series</button>
+        <button class="nav-link" data-nav-filter="movie">Movies</button>
+      </nav>
+
+      <nav class="nav-links hidden" id="navDetailLinks" aria-label="Primary Navigation">
+        <button class="nav-link" id="navBackLibraryBtn">← Library</button>
+        <button class="nav-link active" data-tab="episodes">Episodes <span class="pill-count" id="navEpCount">8</span></button>
+        <button class="nav-link" data-tab="cast">Cast &amp; Crew</button>
+        <button class="nav-link" data-tab="specs">4K Specs</button>
+        <button class="nav-link" data-tab="reviews">Reviews</button>
+        <button class="nav-link" data-tab="party">Watch Party <span class="live-dot"></span></button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="cmd-trigger" id="openCmdBtn" title="Search episodes, cast &amp; commands (Ctrl+K)">
+          <span class="cmd-icon">⌕</span>
+          <span class="cmd-label">Search...</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <button class="status-pill" id="mediaStatusBtn" title="Media Folder Status">
+          <span class="status-dot" id="mediaStatusDot"></span>
+          <span id="mediaStatusText">Scanning...</span>
+        </button>
+
+        <button class="icon-btn" id="themeCycleBtn" title="Switch Theme">◐</button>
+        <button class="icon-btn" id="openSettingsBtn" title="Library Settings &amp; LAN URLs">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HOME LIBRARY DIRECTORY VIEW (/) -->
+    <section id="homeDirectoryView" class="directory-view">
+      <div class="hero-section directory-hero">
+        <div class="hero-backdrop">
+          <div class="hero-art-layer" id="dirHeroArtLayer"></div>
+          <div class="hero-vignette"></div>
+        </div>
+        <div class="container directory-hero-inner">
+          <div>
+            <div class="hero-badges">
+              <span class="badge badge-gold">NOW STREAMING</span>
+              <span class="badge badge-emerald" id="dirStatsBadge">1 SERIES • 8 EPISODES</span>
+              <span class="badge badge-mono">4K UHD</span>
+            </div>
+            <h1 class="hero-title">Movie Stream</h1>
+            <p class="hero-subtitle">Curated 4K series and cinema titles ready for instant playback in your personal studio.</p>
+          </div>
+          <div class="dir-hero-actions">
+            <button class="btn btn-primary btn-lg" id="dirFeaturedPlayBtn">▶ Watch Panchayat</button>
+            <button class="btn btn-glass btn-lg" id="dirRescanBtn">↻ Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue Watching across all titles -->
+      <section class="continue-section container hidden" id="dirContinueSection">
+        <div class="section-header-compact">
+          <h2>Continue Watching</h2>
+        </div>
+        <div class="continue-grid" id="dirContinueGrid"></div>
+      </section>
+
+      <div class="container directory-body">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="search" id="dirSearchInput" placeholder="Search titles, genres, or episodes..." />
+            </div>
+            <div class="filter-chips" id="dirFilters">
+              <button class="chip active" data-dir-filter="all">All Titles</button>
+              <button class="chip" data-dir-filter="series">Series</button>
+              <button class="chip" data-dir-filter="movie">Movies</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="titles-directory-grid" id="titlesDirectoryGrid"></div>
+      </div>
+    </section>
+
+    <!-- DETAIL PAGE VIEW (/panchayat/season5 or /movies/slug) -->
+    <div id="detailPageView" class="hidden">
+      <div class="detail-breadcrumb-bar">
+        <div class="container breadcrumb-inner">
+          <button class="btn btn-xs btn-glass" id="crumbBackBtn">← All Movies &amp; Series</button>
+          <span class="crumb-sep">/</span>
+          <span id="crumbTitleName">Panchayat</span>
+          <span class="crumb-sep">/</span>
+          <code id="crumbRoutePath">/panchayat/season5</code>
+        </div>
+      </div>
+
+    <!-- Hero Showcase -->
+    <section class="hero-section">
+      <div class="hero-backdrop" id="heroBackdrop">
+        <div class="hero-art-layer" id="heroArtLayer"></div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="hero-content container">
+        <div class="hero-left">
+          <div class="hero-badges">
+            <span class="badge badge-gold">TVF ORIGINAL</span>
+            <span class="badge badge-emerald" id="heroSeasonBadge">SEASON 5 • 2026</span>
+            <span class="badge badge-mono">4K UHD 2160p</span>
+            <span class="badge badge-mono">HEVC x265</span>
+            <span class="badge badge-mono">DDP 5.1</span>
+          </div>
+
+          <div class="hero-title-wrap">
+            <span class="hero-hindi" id="heroHindi">पंचायत • सीज़न 5</span>
+            <h1 class="hero-title" id="heroTitle">Panchayat</h1>
+            <p class="hero-subtitle" id="heroTagline">New leadership, shifting village loyalties, and Sachiv Ji’s biggest crossroads yet.</p>
+          </div>
+
+          <div class="hero-stats-row">
+            <span class="stat-chip"><strong class="gold">★ <span id="heroRating">9.1</span></strong> <small>(142K)</small></span>
+            <span class="stat-sep">•</span>
+            <span id="heroEpSummary">8 Episodes</span>
+            <span class="stat-sep">•</span>
+            <span id="heroTotalDuration">5h 04m Total</span>
+            <span class="stat-sep">•</span>
+            <span id="heroTotalSize">32.3 GB MKV</span>
+            <span class="stat-sep">•</span>
+            <span>Hindi + EN/HI Subs</span>
+          </div>
+
+          <p class="hero-synopsis" id="heroSynopsis"></p>
+
+          <div class="hero-cta-row">
+            <button class="btn btn-primary btn-lg" id="heroPlayBtn">
+              <span class="btn-icon">▶</span>
+              <span id="heroPlayLabel">Watch S05E01: Ghaayal Sher</span>
+            </button>
+            <button class="btn btn-glass btn-lg" id="heroPreviewBtn">
+              <span class="btn-icon">✦</span>
+              <span>Preview Trailer Reel</span>
+            </button>
+            <button class="btn btn-glass" id="heroWatchlistBtn">
+              <span id="heroWatchlistIcon">＋</span>
+              <span id="heroWatchlistLabel">My List</span>
+            </button>
+            <a class="btn btn-glass" href="/api/playlist.m3u" title="Download 8-episode .m3u stream playlist for VLC / MPV">
+              <span>♫ VLC Playlist (.m3u)</span>
+            </a>
+          </div>
+
+          <div class="hero-meta-footer">
+            <span><strong>Creator:</strong> Chandan Kumar</span>
+            <span><strong>Director:</strong> Deepak Kumar Mishra</span>
+          </div>
+        </div>
+
+        <!-- Interactive Preview Card on Hero Right -->
+        <aside class="hero-spotlight-card">
+          <div class="spotlight-header">
+            <span class="spotlight-tag">INTERACTIVE SEASON PREVIEW</span>
+            <span class="spotlight-live" id="spotlightCode">S05E01</span>
+          </div>
+          <div class="spotlight-canvas" id="spotlightCanvas"></div>
+          <div class="spotlight-info">
+            <div class="spotlight-ep-row">
+              <h3 id="spotlightTitle">Ghaayal Sher</h3>
+              <span class="badge badge-mono" id="spotlightDur">36:43</span>
+            </div>
+            <p class="spotlight-quote" id="spotlightQuote"></p>
+            <div class="spotlight-controls">
+              <button class="btn btn-sm btn-glass" id="spotlightPrev">← Prev</button>
+              <button class="btn btn-sm btn-primary" id="spotlightPlay">▶ Stream Episode</button>
+              <button class="btn btn-sm btn-glass" id="spotlightNext">Next →</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Continue Watching Bar (rendered dynamically when progress exists) -->
+    <section class="continue-section container hidden" id="continueSection">
+      <div class="section-header-compact">
+        <h2>Continue Watching</h2>
+        <button class="btn-link" id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div class="continue-grid" id="continueGrid"></div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section class="workspace container" id="workspace">
+      <!-- Tab Bar (for mobile + secondary clarity) -->
+      <div class="workspace-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="episodes" role="tab">All 8 Episodes</button>
+        <button class="tab-btn" data-tab="cast" role="tab">Cast &amp; Phulera Profiles</button>
+        <button class="tab-btn" data-tab="specs" role="tab">4K MKV Analyzer &amp; Storage</button>
+        <button class="tab-btn" data-tab="reviews" role="tab">Reviews &amp; Reactions</button>
+        <button class="tab-btn" data-tab="party" role="tab">Watch Party Sync</button>
+      </div>
+
+      <!-- TAB 1: EPISODES -->
+      <div class="tab-panel active" id="panel-episodes">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="search" id="episodeSearch" placeholder="Filter episodes by title, mood, quote, or code..." />
+            </div>
+            <div class="filter-chips" id="episodeFilters">
+              <button class="chip active" data-filter="all">All (8)</button>
+              <button class="chip" data-filter="unwatched">Unwatched</button>
+              <button class="chip" data-filter="inprogress">In Progress</button>
+              <button class="chip" data-filter="completed">Completed</button>
+              <button class="chip" data-filter="watchlist">Saved</button>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <select id="episodeSort" class="select-input" aria-label="Sort episodes">
+              <option value="ep-asc">Episode 1 → 8</option>
+              <option value="ep-desc">Episode 8 → 1</option>
+              <option value="dur-desc">Longest Runtime</option>
+              <option value="size-desc">Largest 4K File</option>
+              <option value="rating-desc">Highest Rated</option>
+            </select>
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button class="view-btn active" data-view="grid" title="Cinematic Grid">⊞</button>
+              <button class="view-btn" data-view="list" title="Compact List">☰</button>
+              <button class="view-btn" data-view="storyboard" title="Storyboard Strip">▤</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="episodes-container view-grid" id="episodesGrid"></div>
+      </div>
+
+      <!-- TAB 2: CAST & CREW -->
+      <div class="tab-panel" id="panel-cast">
+        <div class="panel-intro">
+          <div>
+            <h2>Phulera Ensemble &amp; Characters</h2>
+            <p>Meet the iconic cast returning in Panchayat Season 5, complete with signature lines and roles.</p>
+          </div>
+        </div>
+        <div class="cast-grid" id="castGrid"></div>
+      </div>
+
+      <!-- TAB 3: 4K MKV SPECS & STORAGE -->
+      <div class="tab-panel" id="panel-specs">
+        <div class="panel-intro">
+          <div>
+            <h2>4K Matroska (MKV) Stream &amp; Codec Inspector</h2>
+            <p>Real-time EBML header analysis directly from your local files in <code id="specsDirCode">C:\Users\dibya\OneDrive\Desktop\Panchayat</code>.</p>
+          </div>
+          <div class="specs-actions">
+            <button class="btn btn-glass" id="rescanBtn">↻ Rescan Folder</button>
+            <a class="btn btn-primary" href="/api/playlist.m3u">♫ Download All-Episode .m3u</a>
+          </div>
+        </div>
+
+        <div class="specs-summary-cards" id="specsSummaryCards"></div>
+        <div class="specs-chart-card">
+          <h3>Episode Storage &amp; Runtime Distribution</h3>
+          <div class="specs-bars" id="specsBars"></div>
+        </div>
+        <div class="specs-table-wrap">
+          <table class="specs-table" id="specsTable">
+            <thead>
+              <tr>
+                <th>Ep</th>
+                <th>Title &amp; File</th>
+                <th>Duration</th>
+                <th>Size</th>
+                <th>Video Track</th>
+                <th>Audio Track</th>
+                <th>Subtitles</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="specsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: REVIEWS & REACTIONS -->
+      <div class="tab-panel" id="panel-reviews">
+        <div class="reviews-layout">
+          <form class="review-form-card" id="reviewForm">
+            <h3>Add Your Phulera Review</h3>
+            <p class="muted">Rate the season or a specific episode and save your thoughts locally.</p>
+
+            <label class="field">
+              <span>Your Name</span>
+              <input type="text" id="revAuthor" placeholder="e.g. Sachiv Ji Fan" maxlength="40" />
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Episode</span>
+                <select id="revEpisode" class="select-input">
+                  <option value="SERIES">Whole Season 5</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Mood Tag</span>
+                <select id="revMood" class="select-input">
+                  <option value="Lallantop">Lallantop</option>
+                  <option value="Dil Chhoo Liya">Dil Chhoo Liya</option>
+                  <option value="Chai & Tanki Vibes">Chai &amp; Tanki Vibes</option>
+                  <option value="Banrakas Classic">Banrakas Classic</option>
+                  <option value="Pure Phulera">Pure Phulera</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field">
+              <span>Star Rating</span>
+              <div class="star-picker" id="starPicker">
+                <button type="button" data-star="1" class="star active">★</button>
+                <button type="button" data-star="2" class="star active">★</button>
+                <button type="button" data-star="3" class="star active">★</button>
+                <button type="button" data-star="4" class="star active">★</button>
+                <button type="button" data-star="5" class="star active">★</button>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Review</span>
+              <textarea id="revText" rows="4" placeholder="Write your favorite scene, dialogue, or review..." required></textarea>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-full">Post Review</button>
+          </form>
+
+          <div class="reviews-feed">
+            <div class="reviews-feed-header">
+              <h3>Viewer Reviews &amp; Notes</h3>
+              <span class="badge badge-mono" id="reviewsCountBadge">0 reviews</span>
+            </div>
+            <div id="reviewsList" class="reviews-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: WATCH PARTY -->
+      <div class="tab-panel" id="panel-party">
+        <div class="party-grid">
+          <div class="party-control-card">
+            <div class="party-badge-row">
+              <span class="badge badge-emerald">REAL-TIME SSE SYNC</span>
+              <span class="badge badge-mono" id="partyViewerCount">0 connected</span>
+            </div>
+            <h2>Phulera Watch Party</h2>
+            <p class="muted">
+              Open MovieWeb in another tab or on another device on your Wi-Fi, join the same Room Code, and sync Play/Pause/Seek + live reactions together!
+            </p>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Your Display Name</span>
+                <input type="text" id="partyUserName" value="Sachiv Ji" maxlength="24" />
+              </label>
+              <label class="field">
+                <span>Room Code</span>
+                <input type="text" id="partyRoomCode" value="PHULERA-05" maxlength="20" />
+              </label>
+            </div>
+
+            <div class="party-btn-row">
+              <button class="btn btn-primary" id="partyConnectBtn">Join / Sync Room</button>
+              <button class="btn btn-glass" id="partyPushSyncBtn" disabled>Broadcast My Player State</button>
+            </div>
+
+            <div class="party-reactions-bar">
+              <span>Quick Reactions:</span>
+              <button class="react-btn" data-emoji="🔥">🔥</button>
+              <button class="react-btn" data-emoji="😂">😂</button>
+              <button class="react-btn" data-emoji="🍵">🍵</button>
+              <button class="react-btn" data-emoji="❤️">❤️</button>
+              <button class="react-btn" data-emoji="🚜">🚜</button>
+              <button class="react-btn" data-emoji="👏">👏</button>
+            </div>
+
+            <div class="party-state-box" id="partyStateBox">
+              <span>Room State:</span> <code id="partyStateText">Not connected</code>
+            </div>
+          </div>
+
+          <div class="party-chat-card">
+            <div class="party-chat-header">
+              <h3>Live Room Chat</h3>
+              <div class="floating-reactions-layer" id="partyFloatingReactions"></div>
+            </div>
+            <div class="party-messages" id="partyMessages">
+              <div class="empty-chat">Connect to a room to chat and send live reactions while streaming.</div>
+            </div>
+            <form class="party-chat-form" id="partyChatForm">
+              <input type="text" id="partyChatInput" placeholder="Say something (e.g. Dekh raha hai Binod?)" maxlength="280" />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- CINEMA VIDEO PLAYER MODAL -->
+  <div class="modal-backdrop hidden" id="playerModal" role="dialog" aria-modal="true" aria-label="Cinema Video Player">
+    <div class="theater-shell" id="theaterShell">
+      <div class="theater-topbar">
+        <div class="theater-ep-meta">
+          <span class="badge badge-gold" id="playerEpCode">S05E01</span>
+          <div>
+            <h2 id="playerEpTitle">Ghaayal Sher</h2>
+            <small id="playerFileMeta">4K 2160p • HEVC • DDP 5.1</small>
+          </div>
+        </div>
+        <div class="theater-top-actions">
+          <button class="btn btn-sm btn-glass" id="toggleAmbientBtn" title="Lights-Off Ambient Mode (C)">✧ Ambient</button>
+          <button class="btn btn-sm btn-glass" id="toggleSidebarBtn" title="Toggle Episode Queue &amp; Bookmarks">☰ Queue &amp; Notes</button>
+          <button class="btn btn-sm btn-glass close-modal-btn" id="closePlayerBtn" title="Close Player (Esc)">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="theater-main">
+        <!-- Video Stage -->
+        <div class="video-stage" id="videoStage">
+          <div class="video-viewport" id="videoViewport">
+            <video id="videoEl" playsinline preload="metadata" crossorigin="anonymous"></video>
+
+            <!-- Left / Right Double-Tap Seek Gesture Zones -->
+            <div class="gesture-layer" id="gestureLayer">
+              <div class="gesture-zone gesture-left" id="gestureLeft">
+                <div class="seek-ripple hidden" id="seekRippleLeft">
+                  <span class="ripple-icon">↺</span>
+                  <strong>-10s</strong>
+                </div>
+              </div>
+              <div class="gesture-zone gesture-right" id="gestureRight">
+                <div class="seek-ripple hidden" id="seekRippleRight">
+                  <span class="ripple-icon">↻</span>
+                  <strong>+10s</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transparent Center Floating Controls -->
+            <div class="center-controls-overlay" id="centerControlsOverlay">
+              <button type="button" class="center-ctrl-btn center-seek-btn" id="centerBackBtn" title="Rewind 10s">
+                <span class="ctrl-glyph">↺</span>
+                <small>10</small>
+              </button>
+              <button type="button" class="center-ctrl-btn center-play-btn" id="centerPlayBtn" title="Play / Pause">
+                <span id="centerPlayGlyph">▶</span>
+              </button>
+              <button type="button" class="center-ctrl-btn center-seek-btn" id="centerFwdBtn" title="Forward 10s">
+                <span class="ctrl-glyph">↻</span>
+                <small>10</small>
+              </button>
+            </div>
+
+          <!-- Animated Preview Reel Overlay (when user selects Trailer Reel or Fallback) -->
+          <div class="preview-reel-overlay hidden" id="previewReelOverlay">
+            <div class="reel-bg" id="reelBg"></div>
+            <div class="reel-content">
+              <span class="badge badge-gold">CINEMATIC PREVIEW REEL</span>
+              <h3 id="reelTitle">Panchayat • Season 5</h3>
+              <p id="reelQuote"></p>
+              <div class="reel-progress-track"><div class="reel-progress-fill" id="reelProgressFill"></div></div>
+              <div class="reel-actions">
+                <button class="btn btn-primary" id="reelSwitchToVideoBtn">▶ Switch to 4K MKV Stream</button>
+                <button class="btn btn-glass" id="reelNextSlideBtn">Next Scene →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Episode Auto-Countdown Overlay -->
+          <div class="next-up-overlay hidden" id="nextUpOverlay">
+            <small>UP NEXT</small>
+            <h4 id="nextUpTitle">S05E02: Thetharai</h4>
+            <div class="next-up-actions">
+              <button class="btn btn-primary btn-sm" id="playNextNowBtn">▶ Play Now (<span id="nextCountdown">8</span>s)</button>
+              <button class="btn btn-glass btn-sm" id="cancelNextBtn">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Codec Notice Banner (if browser can't decode MKV/HEVC/DDP5.1 audio) -->
+          <div class="codec-alert hidden" id="codecAlert">
+            <div>
+              <strong>Stream Compatibility Notice:</strong>
+              <span id="codecAlertText">Switch to Universal H.264 + AAC mode if your browser cannot hardware-decode 4K HEVC, or open directly in VLC!</span>
+            </div>
+            <div class="codec-alert-btns">
+              <button class="btn btn-sm btn-glass" id="retryWebmBtn">Try H.264 + AAC Compat</button>
+              <a class="btn btn-sm btn-primary" id="codecVlcLink" href="#">♫ Open in VLC (.m3u)</a>
+              <button class="btn btn-sm btn-glass" id="dismissCodecAlert">✕</button>
+            </div>
+          </div>
+
+          <!-- Custom Video HUD Controls -->
+          <div class="player-hud" id="playerHud">
+            <div class="scrub-wrap" id="scrubWrap">
+              <div class="scrub-tooltip hidden" id="scrubTooltip">00:00</div>
+              <div class="scrub-bookmarks" id="scrubBookmarks"></div>
+              <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Seek video" />
+            </div>
+
+            <div class="hud-row">
+              <div class="hud-left">
+                <button class="hud-btn desktop-only-hud" id="playPauseBtn" title="Play / Pause (Space)">▶</button>
+                <button class="hud-btn desktop-only-hud" id="skipBackBtn" title="Back 10s (J / ←)">↺ 10</button>
+                <button class="hud-btn desktop-only-hud" id="skipFwdBtn" title="Forward 10s (L / →)">10 ↻</button>
+                <div class="volume-group">
+                  <button class="hud-btn" id="muteBtn" title="Mute (M)">🔊</button>
+                  <input type="range" id="volumeBar" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+                </div>
+                <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
+              </div>
+
+              <div class="hud-right">
+                <select id="qualitySelect" class="hud-select" title="Video Resolution &amp; Auto Quality">
+                  <option value="auto" selected>Auto</option>
+                  <option value="2160p">2160p 4K</option>
+                  <option value="1080p">1080p HD</option>
+                  <option value="720p">720p HD</option>
+                  <option value="480p">480p SD</option>
+                  <option value="360p">360p Saver</option>
+                </select>
+                <button class="hud-btn" id="filtersToggleBtn" title="Picture &amp; Audio Stream Mode">☼</button>
+                <button class="hud-btn" id="fullscreenBtn" title="Fullscreen (F)">⛶</button>
+              </div>
+            </div>
+
+            <!-- Video Picture Filters Popover -->
+            <div class="filters-popover hidden" id="filtersPopover">
+              <div class="filters-header">
+                <strong>Picture &amp; Stream Tuning</strong>
+                <button type="button" class="btn-link" id="resetFiltersBtn">Reset</button>
+              </div>
+              <label>Brightness <input type="range" id="fltBrightness" min="60" max="150" value="100" /></label>
+              <label>Contrast <input type="range" id="fltContrast" min="70" max="150" value="100" /></label>
+              <label>Saturation <input type="range" id="fltSaturation" min="50" max="170" value="100" /></label>
+              <label>Warmth <input type="range" id="fltWarmth" min="0" max="35" value="0" /></label>
+              <div class="stream-mime-row">
+                <span>Stream Audio / Codec Mode:</span>
+                <select id="mimeSelect" class="select-input">
+                  <option value="audio-fix" selected>Audio Fixed (4K HEVC + AAC Stereo) — Recommended</option>
+                  <option value="h264-compat">Universal Compat (1080p H.264 + AAC Stereo)</option>
+                  <option value="video/webm">Raw MKV Passthrough (video/webm)</option>
+                  <option value="video/x-matroska">Raw MKV Passthrough (native)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          <!-- Stream Helper Bar under player -->
+          <div class="stream-helper-bar">
+            <div class="helper-left">
+              <span class="mono-pill" id="helperCodecPill">HEVC 2160p • E-AC-3 5.1</span>
+              <select id="speedSelect" class="hud-select" title="Playback Speed">
+                <option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2.0×</option>
+              </select>
+              <select id="subTrackSelect" class="hud-select" title="Embedded MKV Subtitles">
+                <option value="off">Sub: Off</option>
+                <option value="0">Sub: English</option>
+                <option value="1">Sub: Hindi [SDH]</option>
+              </select>
+              <label class="hud-btn" title="Load external .srt or .vtt subtitle file">
+                +CC
+                <input type="file" id="subFileInput" accept=".srt,.vtt" hidden />
+              </label>
+              <button class="hud-btn hud-pill" id="bookmarkNowBtn" title="Bookmark current scene timestamp">⚑ Note</button>
+              <button class="hud-btn" id="pipBtn" title="Picture-in-Picture (P)">⧉</button>
+              <button class="hud-btn" id="nextEpBtn" title="Next Episode (N)">⏭</button>
+            </div>
+            <div class="helper-actions">
+              <button class="btn btn-xs btn-glass" id="copyStreamUrlBtn">⧉ Copy URL</button>
+              <a class="btn btn-xs btn-glass" id="playerVlcBtn" href="#">♫ VLC</a>
+              <a class="btn btn-xs btn-primary" id="playerDownloadBtn" href="#">↓ MKV</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theater Sidebar: Queue + Scene Bookmarks + MKV Tracks -->
+        <aside class="theater-sidebar" id="theaterSidebar">
+          <div class="sidebar-tabs">
+            <button class="sidebar-tab active" data-side="queue">Episodes</button>
+            <button class="sidebar-tab" data-side="notes">Scene Notes</button>
+            <button class="sidebar-tab" data-side="tracks">MKV Info</button>
+          </div>
+
+          <div class="sidebar-pane active" id="side-queue">
+            <div class="queue-list" id="playerQueueList"></div>
+          </div>
+
+          <div class="sidebar-pane" id="side-notes">
+            <form class="note-add-form" id="bookmarkForm">
+              <div class="note-time-badge">Timestamp: <strong id="bookmarkTimeLabel">00:00</strong></div>
+              <input type="text" id="bookmarkNoteInput" placeholder="e.g. Classic Sachiv Ji &amp; Vikas moment" maxlength="180" required />
+              <div class="note-form-row">
+                <select id="bookmarkTagInput" class="select-input">
+                  <option value="Dialogue">Dialogue</option>
+                  <option value="Comedy">Comedy</option>
+                  <option value="Emotional">Emotional</option>
+                  <option value="Plot Twist">Plot Twist</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Save Note</button>
+              </div>
+            </form>
+            <div class="bookmarks-list" id="episodeBookmarksList"></div>
+          </div>
+
+          <div class="sidebar-pane" id="side-tracks">
+            <div class="tracks-inspector" id="playerTracksInspector"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- EPISODE QUICK PREVIEW MODAL -->
+  <div class="modal-backdrop hidden" id="previewModal" role="dialog" aria-modal="true" aria-label="Episode Preview">
+    <div class="preview-dialog">
+      <button class="preview-close" id="closePreviewBtn" aria-label="Close Preview">✕</button>
+      <div class="preview-banner" id="previewBanner"></div>
+      <div class="preview-body">
+        <div class="preview-badges" id="previewBadges"></div>
+        <h2 id="previewTitle"></h2>
+        <p class="preview-quote" id="previewQuote"></p>
+        <p class="preview-synopsis" id="previewSynopsis"></p>
+        <div class="preview-highlights" id="previewHighlights"></div>
+        <div class="preview-tech-grid" id="previewTechGrid"></div>
+        <div class="preview-cta-row">
+          <button class="btn btn-primary" id="previewPlayBtn">▶ Watch Now</button>
+          <a class="btn btn-glass" id="previewVlcBtn" href="#">♫ Open in VLC (.m3u)</a>
+          <a class="btn btn-glass" id="previewDownloadBtn" href="#">↓ Download MKV</a>
+          <button class="btn btn-glass" id="previewWatchlistBtn">＋ Watchlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (Ctrl+K) -->
+  <div class="modal-backdrop hidden" id="cmdModal" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-dialog">
+      <div class="cmd-input-wrap">
+        <span>⌕</span>
+        <input type="text" id="cmdInput" placeholder="Jump to any episode, cast member, action, or theme..." autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & MEDIA PATH MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-label="Library Settings">
+    <div class="settings-dialog">
+      <div class="settings-header">
+        <h2>Studio Settings &amp; Media Source</h2>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="settings-body">
+        <form id="mediaDirForm" class="field">
+          <span>Watched Media Folders (add any folder of movies or series)</span>
+          <div class="path-input-row">
+            <input type="text" id="mediaDirInput" placeholder="e.g. C:\Users\dibya\OneDrive\Desktop\Movies" />
+            <button type="submit" class="btn btn-primary">+ Add &amp; Scan</button>
+          </div>
+          <small class="muted" id="mediaDirStatusMsg"></small>
+          <div class="watched-dirs-list" id="watchedDirsList"></div>
+        </form>
+
+        <div class="settings-section">
+          <h3>Appearance Theme</h3>
+          <div class="theme-cards" id="themeCards">
+            <button type="button" class="theme-card" data-theme-pick="cinema-dark">
+              <span class="swatch swatch-dark"></span>
+              <strong>Cinema Obsidian</strong>
+              <small>Deep night + lantern amber</small>
+            </button>
+            <button type="button" class="theme-card" data-theme-pick="phulera-sunset">
+              <span class="swatch swatch-sunset"></span>
+              <strong>Phulera Sunset</strong>
+              <small>Warm dusk terracotta</small>
+            </button>
+            <button type="button" class="theme-card" data-theme-pick="emerald-night">
+              <span class="swatch swatch-emerald"></span>
+              <strong>Emerald Vault</strong>
+              <small>Forest teal + gold</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Stream On Phone / TV (Same Wi-Fi)</h3>
+          <div class="lan-urls-box" id="lanUrlsBox"></div>
+        </div>
+
+        <div class="settings-section settings-row-between">
+          <label class="toggle-label">
+            <input type="checkbox" id="autoplayToggle" checked />
+            <span>Auto-countdown to next episode</span>
+          </label>
+          <button type="button" class="btn btn-sm btn-danger" id="settingsClearHistoryBtn">Reset Watch Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Movie Stream • MovieWeb</strong>
+        <p class="muted" style="margin: 6px 0 0;">
+          Thanks For Using The Movie Streaming Website !! ❤️<br /><br />
+          Enjoyyy !!
+        </p>
+      </div>
+      <div class="footer-links">
+        <button class="btn-link" id="footerTopBtn">Back to Top ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/artwork.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

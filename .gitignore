@@ -1,0 +1,19 @@
+# Dependencies (reinstalled via `npm install`)
+node_modules/
+
+# Cached extracted subtitles & personal watch history
+data/subs/
+data/userState.json
+
+# Large local video files (never push to GitHub)
+*.mkv
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.avi
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
