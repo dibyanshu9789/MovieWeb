@@ -75,8 +75,25 @@
     setTimeout(() => el.remove(), 3400);
   }
 
+  function getApiBase() {
+    const params = new URLSearchParams(window.location.search);
+    const qServer = params.get('server');
+    if (qServer) {
+      const cleaned = qServer.replace(/\/+$/, '');
+      localStorage.setItem('movieweb_server_url', cleaned);
+      return cleaned;
+    }
+    return (localStorage.getItem('movieweb_server_url') || '').replace(/\/+$/, '');
+  }
+
+  function apiUrl(path) {
+    if (/^https?:\/\//i.test(path)) return path;
+    const base = getApiBase();
+    return base ? `${base}${path}` : path;
+  }
+
   async function api(url, options = {}) {
-    const res = await fetch(url, {
+    const res = await fetch(apiUrl(url), {
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
       ...options,
     });
@@ -908,8 +925,14 @@
       return;
     }
     overlay.classList.remove('hidden');
+    $('reelSwitchToVideoBtn').textContent = state.staticMode
+      ? '⚙ Connect Stream Server (Tunnel)'
+      : '▶ Switch to 4K MKV Stream';
     $('videoEl').pause();
-    showReelSlide(0);
+    const curEpIdx = state.currentEpisode
+      ? Math.max(0, state.episodes.findIndex((e) => e.id === state.currentEpisode.id))
+      : 0;
+    showReelSlide(curEpIdx);
     state.reelTimer = setInterval(() => showReelSlide(state.reelIdx + 1), 4500);
   }
 
@@ -994,9 +1017,9 @@
     const quality = getResolvedQuality(ep);
     if (isTranscodedMode(mode, ep) || (ep.needsAudioFix === false && ['720p', '480p', '360p'].includes(quality))) {
       const effectiveMode = mode === 'h264-compat' ? 'h264-compat' : 'audio-fix';
-      return `/api/transcode/${ep.id}?mode=${encodeURIComponent(effectiveMode)}&quality=${encodeURIComponent(quality)}&t=${Math.max(0, Math.floor(startSec))}`;
+      return apiUrl(`/api/transcode/${ep.id}?mode=${encodeURIComponent(effectiveMode)}&quality=${encodeURIComponent(quality)}&t=${Math.max(0, Math.floor(startSec))}`);
     }
-    return `${ep.streamUrl}?mime=${encodeURIComponent(mode || 'video/webm')}`;
+    return apiUrl(`${ep.streamUrl}?mime=${encodeURIComponent(mode || 'video/webm')}`);
   }
 
   function seekTo(targetSec) {
@@ -1072,7 +1095,7 @@
 
     try {
       toast('Extracting MKV subtitles...');
-      const res = await fetch(`/api/subtitles/${ep.id}/${subIndex}.vtt`);
+      const res = await fetch(apiUrl(`/api/subtitles/${ep.id}/${subIndex}.vtt`));
       if (!res.ok) throw new Error('Subtitle track unavailable');
       let vttText = await res.text();
       if (isTranscodedMode() && state.streamOffset > 0) {
@@ -1135,9 +1158,9 @@
         ? `${resolvedQuality} • ${resolvedQuality === '2160p' && mode !== 'h264-compat' ? (ep.videoCodec || 'HEVC') : 'H.264'} • AAC Stereo`
         : `${ep.resolution} • ${ep.videoCodec} • Direct Stream`;
 
-    $('playerVlcBtn').href = ep.m3uUrl;
-    $('codecVlcLink').href = ep.m3uUrl;
-    $('playerDownloadBtn').href = ep.downloadUrl;
+    $('playerVlcBtn').href = apiUrl(ep.m3uUrl);
+    $('codecVlcLink').href = apiUrl(ep.m3uUrl);
+    $('playerDownloadBtn').href = apiUrl(ep.downloadUrl);
 
     renderPlayerQueue();
     renderEpisodeBookmarks();
@@ -1714,7 +1737,14 @@
       }
     });
 
-    $('reelSwitchToVideoBtn').addEventListener('click', () => toggleReelOverlay(false));
+    $('reelSwitchToVideoBtn').addEventListener('click', () => {
+      if (state.staticMode) {
+        $('settingsModal').classList.remove('hidden');
+        $('remoteServerInput')?.focus();
+      } else {
+        toggleReelOverlay(false);
+      }
+    });
     $('reelNextSlideBtn').addEventListener('click', () => showReelSlide(state.reelIdx + 1));
   }
 
@@ -1980,6 +2010,17 @@
     $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
     $('settingsModal').addEventListener('click', (e) => {
       if (e.target === $('settingsModal')) $('settingsModal').classList.add('hidden');
+    });
+
+    $('remoteServerInput').value = getApiBase();
+    $('remoteServerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = $('remoteServerInput').value.trim().replace(/\/+$/, '');
+      if (val) localStorage.setItem('movieweb_server_url', val);
+      else localStorage.removeItem('movieweb_server_url');
+      await loadLibrary();
+      applyRoute(state.currentRoute);
+      toast(val ? `Connected to ${val}` : 'Cleared remote server URL');
     });
 
     $('mediaDirForm').addEventListener('submit', async (e) => {

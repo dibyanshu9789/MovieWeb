@@ -55,6 +55,9 @@ function sendJson(res, status, data) {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
     'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Range',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, HEAD, OPTIONS',
   });
   res.end(body);
 }
@@ -124,6 +127,8 @@ function streamVideoFile(req, res, episode, queryMime, asDownload = false) {
     'Accept-Ranges': 'bytes',
     'Content-Type': contentType,
     'Cache-Control': 'no-cache',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length',
   };
 
   if (asDownload) {
@@ -283,6 +288,15 @@ function getLanUrls(port) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Content-Type, Range',
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE, HEAD, OPTIONS',
+      });
+      res.end();
+      return;
+    }
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = decodeURIComponent(parsedUrl.pathname);
 
@@ -612,6 +626,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': 'text/vtt; charset=utf-8',
         'Content-Length': vttContent.length,
         'Cache-Control': 'public, max-age=86400',
+        'Access-Control-Allow-Origin': '*',
       });
       res.end(vttContent);
       return;

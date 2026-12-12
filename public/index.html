@@ -714,6 +714,15 @@
         <button class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
       <div class="settings-body">
+        <form id="remoteServerForm" class="field">
+          <span>Stream Server URL (for Cloudflare / Remote Web Access)</span>
+          <div class="path-input-row">
+            <input type="url" id="remoteServerInput" placeholder="e.g. https://your-tunnel.trycloudflare.com" />
+            <button type="submit" class="btn btn-primary">Connect</button>
+          </div>
+          <small class="muted">Leave blank on localhost. On Cloudflare, paste your Cloudflare Tunnel URL pointing to localhost:3000 to stream videos from your PC.</small>
+        </form>
+
         <form id="mediaDirForm" class="field">
           <span>Watched Media Folders (add any folder of movies or series)</span>
           <div class="path-input-row">
