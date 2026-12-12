@@ -80,6 +80,10 @@
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
       ...options,
     });
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      throw new Error('Static preview mode: Node.js backend API is not connected.');
+    }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
@@ -116,7 +120,17 @@
 
   async function loadLibrary() {
     try {
-      const data = await api('/api/library');
+      let data;
+      try {
+        data = await api('/api/library');
+        state.staticMode = false;
+      } catch {
+        const staticRes = await fetch('/data/library.json');
+        if (!staticRes.ok) throw new Error('Unable to load library metadata.');
+        data = await staticRes.json();
+        state.staticMode = true;
+      }
+
       state.titles = data.titles || [];
       state.allItems = data.allItems || data.episodes || [];
       state.libraryStats = data.libraryStats || null;
@@ -461,7 +475,11 @@
 
     const dot = $('mediaStatusDot');
     const txt = $('mediaStatusText');
-    if (ms?.accessible && s.availableEpisodes > 0) {
+    if (state.staticMode) {
+      dot.className = 'status-dot';
+      txt.textContent = 'Preview Mode';
+      $('mediaDirStatusMsg').textContent = ms?.error || 'Static Cloudflare preview';
+    } else if (ms?.accessible && s.availableEpisodes > 0) {
       dot.className = 'status-dot ok';
       txt.textContent = `${s.availableEpisodes}/${s.totalEpisodes} 4K Linked`;
       $('mediaDirStatusMsg').textContent = `Connected: ${ms.activeDir}`;
@@ -1128,8 +1146,11 @@
     const video = $('videoEl');
     const streamSrc = buildStreamUrl(ep, mode, state.streamOffset);
 
-    if (opts.reelMode) {
-      video.src = streamSrc;
+    if (opts.reelMode || state.staticMode || !ep.available) {
+      if (!opts.reelMode && (state.staticMode || !ep.available)) {
+        toast('Preview mode: run the local Node.js server or tunnel to stream the full 4K file.');
+      }
+      if (!state.staticMode && ep.available) video.src = streamSrc;
       toggleReelOverlay(true);
     } else {
       toggleReelOverlay(false);
